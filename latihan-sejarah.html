@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan SAS Sejarah Indonesia XII</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site-header"><a class="back-link" href="sejarah.html">← Kembali ke menu Sejarah</a><h1>SAS Sejarah Indonesia — Kelas XII</h1><p>Semester Ganjil 2026–2027 · 50 soal · Isi kunci sendiri lalu latihan</p></header>
+<main class="container">
+<section class="panel">
+<div class="tabs">
+<button class="tab active" id="tabKey" onclick="setMode('key')">Isi & Simpan Kunci</button>
+<button class="tab" id="tabPractice" onclick="setMode('practice')">Mode Latihan</button>
+</div>
+<p class="small" id="modeNote">Pilih jawaban yang menurutmu benar untuk setiap nomor, lalu simpan kunci jawaban.</p>
+<div class="row"><span id="statusText">Kunci: 0/50 terisi</span><span id="practiceScore" class="result hidden"></span></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="grid" id="numberGrid"></div>
+</section>
+<section class="panel">
+<div class="qtop"><span id="qNum">Soal 1 / 50</span><span id="category"></span></div>
+<div class="qtext" id="question"></div>
+<div class="choices" id="choices"></div>
+<div id="feedback" class="hidden"></div>
+<div class="actions" style="margin-top:16px">
+<button onclick="prevQ()">← Sebelumnya</button><button onclick="nextQ()" class="primary">Berikutnya →</button>
+</div>
+</section>
+<section class="panel">
+<div class="actions">
+<button class="primary" id="saveKey" onclick="saveKey()">Simpan kunci jawaban</button>
+<button id="finish" class="hidden" onclick="finishPractice()">Selesai & lihat nilai</button>
+<button id="retryWrong" class="hidden" onclick="retryWrong()">Latihan soal salah saja</button>
+<button onclick="resetAnswers()">Reset jawaban latihan</button>
+</div>
+<p class="small">Kunci dan progres disimpan lokal pada browser perangkat ini. Gunakan tombol simpan kunci setelah mengisi atau mengubahnya.</p>
+</section>
+</main>
+<script>
+const data = [
+["Keputusan fundamental sidang PPKI pertama, 18 Agustus 1945?","Membentuk 12 kementerian","Mengesahkan UUD 1945 serta memilih Soekarno-Hatta sebagai Presiden dan Wakil Presiden","Membagi Indonesia menjadi 8 provinsi","Membentuk TKR","Menetapkan PNI sebagai partai tunggal"],
+["Gubernur pertama Provinsi Sumatra yang ditunjuk PPKI?","Sutardjo Kartohadikusumo","R. Panji Soeroso","Mr. Teuku Muhammad Hasan","Dr. G.S.S.J. Ratulangi","I Gusti Ketut Pudja"],
+["Mengapa BKR dibentuk, bukan langsung tentara nasional?","Belum ada perwira berpengalaman perang","Anggaran membeli senjata terbatas","Menghindari provokasi dan bentrokan dengan Sekutu/Jepang yang masih bersenjata","Larangan resmi PBB","Pemuda ingin membubarkan PETA"],
+["Dampak Maklumat Wapres No. X, 16 Oktober 1945?","Negara berubah menjadi serikat","KNIP diberi kekuasaan legislatif dan ikut menetapkan garis besar haluan sebelum MPR/DPR terbentuk","Soekarno menyerahkan jabatan kepada Sjahrir","Partai sosialis-komunis dibubarkan","Yogyakarta menjadi ibu kota"],
+["Tujuan Maklumat 3 November 1945 tentang partai politik?","Mengambil alih kekuasaan Presiden","Membubarkan KNIP","Menunjukkan demokrasi dan menyalurkan aspirasi politik rakyat","Mengganti parlementer menjadi presidensial","Memudahkan Sekutu mengawasi pemuda"],
+["Perubahan de facto ke parlementer pada 14 November 1945 ditandai?","Kabinet Sjahrir I; menteri bertanggung jawab kepada KNIP","Pengesahan UUDS 1950","Perjanjian Linggarjati","Soedirman menjadi Panglima TKR","ORI diterbitkan"],
+["Salah satu penyebab hiperinflasi awal kemerdekaan?","Emas bank sentral ditarik Inggris","Beredarnya mata uang De Javasche Bank, Hindia Belanda, dan Jepang secara tidak terkendali","Gagal panen tiga tahun di seluruh Jawa-Sumatra","Pembelian senjata AS besar-besaran","Tanam paksa oleh NICA"],
+["Tujuan Diplomasi Beras ke India pada 1946?","Melunasi utang Hindia Belanda kepada Inggris","Menembus blokade ekonomi serta memperoleh dukungan dan obat-obatan dari India","Memindahkan logistik TNI ke India","Mengganti uang Jepang dengan Rupee","Meminta pasukan India mengusir NICA"],
+["Mekanisme Pinjaman Nasional 1946?","Meminjam dari Bank Dunia dan IMF","Menghimpun dana masyarakat yang dikembalikan dalam jangka 40 tahun","Menjual perkebunan negara ke Belanda","Wajib menyerahkan setengah panen gratis","Mencetak uang Jepang"],
+["Mengapa rencana PNI partai tunggal dibatalkan?","Ditolak seluruh anggota PPKI dan gubernur","Dikhawatirkan memberi kesan RI otoriter/fasis","Tak ada calon ketua","Bertentangan dengan Linggarjati","Kas negara tidak cukup"],
+["Mengapa sambutan terhadap AFNEI berubah menjadi perlawanan?","Sekutu membubarkan kabinet","Sekutu diboncengi NICA yang berupaya menguasai kembali Indonesia","Sekutu menolak melucuti Jepang di Jawa","Rakyat dipaksa kerja perkebunan","Sekutu membakar gedung Jakarta"],
+["Pemicu ultimatum yang berujung Pertempuran Surabaya 10 November?","Perobekan bendera di Hotel Yamato","Tewasnya Brigjen A.W.S. Mallaby dalam insiden dekat Jembatan Merah","Serangan ke markas Jepang Gunungsari","Gubernur Soerjo ditangkap","Pelabuhan Tanjung Perak dibakar"],
+["Tujuan bumi hangus Bandung Lautan Api?","Pamer persenjataan","Mencegah Sekutu/NICA menggunakan Bandung sebagai markas strategis","Balas pembakaran Yogyakarta","Menghancurkan semua senjata Jepang","Memaksa ibu kota pindah ke Bandung"],
+["Taktik TKR pada Pertempuran Ambarawa?","Pagar Betis","Bumi Hangus","Supit Urang/pengepungan rangkap","Perang urat saraf","Serangan Fajar"],
+["Latar belakang Puputan Margarana?","Menolak pembentukan NIT dan Linggarjati tidak memasukkan Bali ke RI","Serangan Jepang ke Ciung Wanara","Blokade seluruh pelabuhan Bali oleh Inggris","Tokoh adat ditangkap Sekutu","Konflik laskar dan tentara di Tabanan"],
+["Pemicu Pertempuran Lima Hari Semarang?","Tawanan Jepang kabur dari Cepiring dan isu air Siranda diracuni; dr. Kariadi gugur","NICA mendarat di Tanjung Emas","Jepang menolak Wongsonegoro","Antara dibakar Kido Butai","Ultimatum Jepang agar BKR menyerahkan senjata"],
+["Tujuan utama Agresi Militer I Belanda?","Menangkap Soekarno-Hatta di Yogyakarta","Menguasai perkebunan/pertambangan untuk memulihkan ekonomi Belanda","Membubarkan KTN","Mengusir Inggris dari Asia Tenggara","Menggagalkan KMB"],
+["Langkah penyelamatan pemerintahan saat Agresi II?","Soekarno-Hatta ikut gerilya","Mandat/radiogram kepada Syafruddin Prawiranegara untuk membentuk PDRI","Pemerintahan pindah resmi ke Surabaya","Menyerahkan kedaulatan kepada PBB","Membubarkan TNI"],
+["Arti politis Serangan Umum 1 Maret 1949?","Belanda menyerah dan keluar Jawa","Menunjukkan RI/TNI masih eksis dan mampu menyerang terorganisasi, mematahkan propaganda Belanda","Ibu kota pindah dari Bukittinggi ke Yogyakarta hari itu","PBB mengembargo AS","BFO bubar"],
+["Tokoh pemimpin kekerasan pasukan khusus Belanda di Sulawesi Selatan 1946–1947?","Philip Christison","E.C. Mansergh","Raymond Westerling","T.E.D. Kelly","Van Mook"],
+["Mengapa Hoge Veluwe (April 1946) gagal?","Perbedaan pengakuan wilayah de facto dan bentuk hubungan Indonesia-Belanda/Persemakmuran","Delegasi RI tidak hadir","Agresi II terjadi saat sidang","Inggris membatalkan mediator","Belanda menuntut 10 miliar gulden"],
+["Wilayah de facto RI menurut Linggarjati?","Seluruh Hindia Belanda termasuk Irian","Jawa, Sumatra, dan Madura","Jawa Tengah, Yogyakarta, sebagian Sumatra","Jawa dan Bali","Indonesia barat dan tengah"],
+["Dampak Renville bagi militer/teritorial RI?","Wilayah menyempit sesuai Garis Van Mook dan pasukan TNI hijrah dari kantong gerilya Jawa Barat","TNI dibubarkan dan diganti KNIL","Soekarno mundur","RI kehilangan diplomasi luar negeri","Perkebunan diserahkan gratis"],
+["Negara pilihan Indonesia sebagai wakil KTN?","Belgia","Amerika Serikat","Australia","Inggris","India"],
+["Kesepakatan Roem-Royen yang membuka jalan penyelesaian?","RIS dibubarkan dan NKRI langsung dipulihkan","Belanda menghentikan operasi, membebaskan tahanan politik, dan RI kembali ke Yogyakarta","Irian Barat langsung diserahkan","Utang dihapus","Belanda keluar Asia Tenggara 48 jam"],
+["Tujuan Konferensi Inter-Indonesia?","Rencana serangan gabungan merebut Jakarta","Menyamakan persepsi RI dan BFO sebelum KMB","Membubarkan semua negara bagian","Menolak UNCI","Menetapkan bahasa Belanda dan Indonesia sebagai bahasa negara"],
+["Ganjalan keputusan KMB bagi Indonesia?","Belanda tidak mengakui RIS","Status Irian Barat ditunda penyelesaiannya","KNIL menjadi inti APRIS","Indonesia menjadi persemakmuran 50 tahun","Ibu kota RIS pindah ke Den Haag"],
+["Mengapa UNCI menggantikan KTN?","Semua anggota KTN mengundurkan diri","KTN gagal mencegah Agresi II; UNCI memiliki mandat lebih kuat","Perang dingin membubarkan KTN","Indonesia meminta seluruh anggota Asia","KTN selesai setelah Renville"],
+["Aksi serikat buruh pelabuhan Australia memboikot kapal Belanda dikenal?","Operation Product","Operation Kraai","Black Armada","Red Cross Mission","Asian Relations Conference"],
+["Negara pertama yang mengakui RI secara de jure (menurut soal)?","India","Australia","Mesir","Amerika Serikat","Filipina"],
+["Peran Sutan Sjahrir pada Agustus 1947?","Menandatangani pengakuan di Amsterdam","Berpidato di sidang DK PBB, Lake Success, mengecam Agresi I","Memimpin Roem-Royen","Mendirikan PDRI","Memimpin Serangan Umum"],
+["Keteladanan Jenderal Soedirman saat Agresi II?","Ditawan bersama Soekarno","Memimpin gerilya dari tandu meski sakit","Delegasi militer KMB","Mengeluarkan maklumat partai","Menyumbang semua kekayaan"],
+["Kontribusi Sultan HB IX?","Memimpin Medan Area","Yogyakarta bergabung RI, menjadi ibu kota sementara, dan membantu biaya pemerintahan","Ketua delegasi Linggarjati/Renville","Merumuskan perang gerilya","Pidato Radio Pemberontakan"],
+["Penerima mandat pembentukan PDRI?","Amir Sjarifuddin","Syafruddin Prawiranegara","Mohamad Roem","A.A. Maramis","Ali Sastroamidjojo"],
+["Pemimpin delegasi RI dalam KMB?","Soekarno","Mohammad Hatta","Sutan Sjahrir","Agus Salim","Sultan HB IX"],
+["Peran Bung Tomo di Surabaya?","Gubernur penandatangan gencatan senjata","Membangkitkan semangat rakyat melalui pidato di Radio Pemberontakan","Memimpin delegasi Mallaby","Merancang Supit Urang","Komandan tertinggi TKR Jawa"],
+["Diplomat berjuluk The Grand Old Man?","L.N. Palar","H. Agus Salim","Soedarsono","Sartono","J. Leimena"],
+["Peran A.H. Nasution?","Delegasi Roem-Royen","Divisi Siliwangi dan Panglima Komando Jawa; merumuskan strategi gerilya","Wakil RI pertama di PBB","Perdana Menteri","Pemimpin Ciung Wanara"],
+["Menteri Perburuhan pertama dan aktif di pers perjuangan?","Fatmawati","S.K. Trimurti","Emmy Saelan","Maria Ulfah","Fransiska Fanggidaej"],
+["Peran Soeharto dalam Serangan Umum 1 Maret?","Gencatan senjata Renville","Memimpin pasukan di lapangan dalam serangan sekitar enam jam","Pidato di DK PBB","Radiogram PDRI","Menggantikan Soedirman"],
+["Pelajaran sinergi perjuangan fisik dan diplomasi?","Kekerasan selalu solusi","Prinsip teguh perlu kecakapan negosiasi dan dukungan global","Berunding hanya setelah lawan menyerah","Kelompok lebih penting dari negara","Militer tak berpengaruh pada diplomasi"],
+["Pelajaran perbedaan golongan tua-muda?","Mengambil alih sepihak","Memadukan idealisme muda dan pengalaman tua lewat dialog","Mengabaikan orang tua","Memaksakan kehendak","Pasif menghindari perbedaan"],
+["Aktualisasi persatuan di era digital?","Bergaul hanya dengan suku sama","Menolak hoaks, provokasi, dan ujaran kebencian","Menyeragamkan budaya","Mengutamakan golongan","Mengisolasi dari teknologi"],
+["Nilai integritas dari Sultan HB IX dan Soedirman?","Pengabdian, tanggung jawab, dan pengorbanan untuk rakyat","Pengorbanan hanya saat perang","Pemimpin boleh memakai fasilitas untuk pribadi","Tugas berat selalu diserahkan","Amanah boleh diabaikan"],
+["Inspirasi kecakapan diplomat bagi pemuda?","Menutup diri dari dunia","Menguasai bahasa asing, lintas budaya, dan wawasan global","Bergantung pada negara maju","Budaya asing selalu unggul","Menghindari forum internasional"],
+["Bela negara nonfisik masa damai?","Boikot teknologi luar","Literasi digital, keamanan siber, prestasi iptek/seni/olahraga","Pelajar wajib latihan militer","Mengambil alih aparat","Menolak kerja sama luar"],
+["Pelajaran ekonomi dari blokade dan ORI?","Kemandirian ekonomi, kreativitas usaha, dan produk lokal","Menutup perdagangan permanen","Menghindari teknologi","Bergantung impor","Membatasi UMKM"],
+["Makna peran pers dan seniman revolusi?","Ekspresi tanpa etika/fakta","Media, literasi, seni untuk narasi positif, melawan disinformasi, dan merawat kebangsaan","Seni patriotik harus perang","Berita viral tak perlu verifikasi","Seni tak membentuk karakter"],
+["Pelajaran menerima hasil perundingan pahit?","Menyerah mudah","Kedewasaan mengendalikan ego demi kepentingan jangka panjang","Menyalahkan pihak lain","Menolak kompromi","Mengabaikan tujuan"],
+["Tantangan modern yang menuntut semangat juang?","Invasi kerajaan Eropa kuno","Korupsi, narkoba, krisis identitas, dan ketertinggalan sains-teknologi","Pelestarian budaya","Kerja sama ASEAN","Literasi digital dan inovasi"]
+];
+const correct = ["B","C","C","B","C","A","B","B","B","B","B","B","B","C","A","A","B","B","B","C","A","B","A","C","B","B","B","B","C","C","B","B","B","B","B","B","B","B","B","B","B","B","B","A","B","B","A","B","B","B"];
+const categories=["Pembentukan Pemerintahan","Perjuangan Fisik","Diplomasi","Tokoh","Refleksi"];
+const letters=["A","B","C","D","E"];
+let mode="key", idx=0, keyAnswers=JSON.parse(localStorage.getItem("histKey")||"{}"), userAnswers=JSON.parse(localStorage.getItem("histPractice")||"{}"), practiceSet=data.map((_,i)=>i), finished=false;
+function cat(i){return categories[Math.floor(i/10)]}
+function setMode(m){mode=m;idx=0;if(m==="key")practiceSet=data.map((_,i)=>i);else practiceSet=data.map((_,i)=>i);document.getElementById("tabKey").classList.toggle("active",m==="key");document.getElementById("tabPractice").classList.toggle("active",m==="practice");document.getElementById("modeNote").textContent=m==="key"?"Pilih jawaban yang menurutmu benar untuk setiap nomor, lalu simpan kunci jawaban.":"Latihan menggunakan kunci yang kamu simpan. Jawabanmu tidak terlihat dari kunci saat mengerjakan.";document.getElementById("saveKey").classList.toggle("hidden",m!=="key");document.getElementById("finish").classList.toggle("hidden",m!=="practice");document.getElementById("retryWrong").classList.toggle("hidden",m!=="practice"||!finished);render()}
+function active(){return mode==="key"?keyAnswers:userAnswers}
+function render(){let qidx=practiceSet[idx]??idx;let q=data[qidx];document.getElementById("qNum").textContent=`Soal ${qidx+1} / 50`;document.getElementById("category").textContent=cat(qidx);document.getElementById("question").textContent=q[0];let ch=document.getElementById("choices");ch.innerHTML="";q.slice(1).forEach((opt,j)=>{let label=document.createElement("label");label.className="choice";label.innerHTML=`<input type="radio" name="answer" value="${letters[j]}"><span><b>${letters[j]}.</b> ${opt}</span>`;let radio=label.querySelector("input");radio.checked=active()[qidx]===letters[j];radio.onchange=()=>{active()[qidx]=letters[j];if(mode==="key"){localStorage.setItem("histKey",JSON.stringify(keyAnswers))}else localStorage.setItem("histPractice",JSON.stringify(userAnswers));renderGrid();updateStatus();showFeedback()};ch.append(label)});showFeedback();renderGrid();updateStatus()}
+function showFeedback(){let box=document.getElementById("feedback");if(mode!=="practice"||!finished){box.className="hidden";box.innerHTML="";return}let qidx=practiceSet[idx],ans=userAnswers[qidx],right=keyAnswers[qidx];box.className="feedback "+(ans===right?"good":"bad");box.textContent=ans===right?`Benar! Jawaban: ${right}`:`Belum tepat. Jawaban yang benar: ${right}`}
+function renderGrid(){let g=document.getElementById("numberGrid");g.innerHTML="";let total=mode==="practice"?practiceSet.length:50;for(let n=0;n<total;n++){let real=mode==="practice"?practiceSet[n]:n;let b=document.createElement("button");b.className="num";b.textContent=real+1;if(active()[real])b.classList.add("done");if(real===practiceSet[idx]&&mode==="practice"||real===idx&&mode==="key")b.classList.add("current");if(finished&&mode==="practice"&&userAnswers[real]!==keyAnswers[real])b.classList.add("wrong");b.onclick=()=>{idx=n;render()};g.append(b)}}
+function updateStatus(){let filled=Object.keys(keyAnswers).length;let count=mode==="practice"?Object.keys(userAnswers).length:filled;document.getElementById("statusText").textContent=mode==="key"?`Kunci: ${filled}/50 terisi`:`Latihan: ${count}/${practiceSet.length} terjawab`;document.getElementById("bar").style.width=(count/(mode==="practice"?practiceSet.length:50)*100)+"%";document.getElementById("practiceScore").classList.toggle("hidden",!finished||mode!=="practice")}
+function prevQ(){if(idx>0){idx--;render()}}function nextQ(){if(idx<(mode==="practice"?practiceSet.length:50)-1){idx++;render()}}
+function saveKey(){localStorage.setItem("histKey",JSON.stringify(keyAnswers));alert("Kunci jawaban tersimpan di browser ini.");}
+function finishPractice(){if(practiceSet.some(i=>!keyAnswers[i])){alert("Kunci jawaban belum lengkap. Isi dan simpan semua 50 jawaban terlebih dahulu.");return}finished=true;let right=practiceSet.filter(i=>userAnswers[i]===keyAnswers[i]).length;document.getElementById("practiceScore").textContent=`Nilai ${right}/${practiceSet.length} (${Math.round(right/practiceSet.length*100)}%)`;document.getElementById("retryWrong").classList.remove("hidden");render()}
+function retryWrong(){practiceSet=practiceSet.filter(i=>userAnswers[i]!==keyAnswers[i]);if(!practiceSet.length){alert("Tidak ada soal salah!");return}idx=0;finished=false;document.getElementById("practiceScore").classList.add("hidden");render()}
+function resetAnswers(){if(confirm("Hapus semua jawaban latihan?")){userAnswers={};localStorage.removeItem("histPractice");practiceSet=data.map((_,i)=>i);finished=false;idx=0;render()}}
+render();
+</script>
+<script>
+const data = [
+["Keputusan fundamental sidang PPKI pertama, 18 Agustus 1945?","Membentuk 12 kementerian","Mengesahkan UUD 1945 serta memilih Soekarno-Hatta sebagai Presiden dan Wakil Presiden","Membagi Indonesia menjadi 8 provinsi","Membentuk TKR","Menetapkan PNI sebagai partai tunggal"],
+["Gubernur pertama Provinsi Sumatra yang ditunjuk PPKI?","Sutardjo Kartohadikusumo","R. Panji Soeroso","Mr. Teuku Muhammad Hasan","Dr. G.S.S.J. Ratulangi","I Gusti Ketut Pudja"],
+["Mengapa BKR dibentuk, bukan langsung tentara nasional?","Belum ada perwira berpengalaman perang","Anggaran membeli senjata terbatas","Menghindari provokasi dan bentrokan dengan Sekutu/Jepang yang masih bersenjata","Larangan resmi PBB","Pemuda ingin membubarkan PETA"],
+["Dampak Maklumat Wapres No. X, 16 Oktober 1945?","Negara berubah menjadi serikat","KNIP diberi kekuasaan legislatif dan ikut menetapkan garis besar haluan sebelum MPR/DPR terbentuk","Soekarno menyerahkan jabatan kepada Sjahrir","Partai sosialis-komunis dibubarkan","Yogyakarta menjadi ibu kota"],
+["Tujuan Maklumat 3 November 1945 tentang partai politik?","Mengambil alih kekuasaan Presiden","Membubarkan KNIP","Menunjukkan demokrasi dan menyalurkan aspirasi politik rakyat","Mengganti parlementer menjadi presidensial","Memudahkan Sekutu mengawasi pemuda"],
+["Perubahan de facto ke parlementer pada 14 November 1945 ditandai?","Kabinet Sjahrir I; menteri bertanggung jawab kepada KNIP","Pengesahan UUDS 1950","Perjanjian Linggarjati","Soedirman menjadi Panglima TKR","ORI diterbitkan"],
+["Salah satu penyebab hiperinflasi awal kemerdekaan?","Emas bank sentral ditarik Inggris","Beredarnya mata uang De Javasche Bank, Hindia Belanda, dan Jepang secara tidak terkendali","Gagal panen tiga tahun di seluruh Jawa-Sumatra","Pembelian senjata AS besar-besaran","Tanam paksa oleh NICA"],
+["Tujuan Diplomasi Beras ke India pada 1946?","Melunasi utang Hindia Belanda kepada Inggris","Menembus blokade ekonomi serta memperoleh dukungan dan obat-obatan dari India","Memindahkan logistik TNI ke India","Mengganti uang Jepang dengan Rupee","Meminta pasukan India mengusir NICA"],
+["Mekanisme Pinjaman Nasional 1946?","Meminjam dari Bank Dunia dan IMF","Menghimpun dana masyarakat yang dikembalikan dalam jangka 40 tahun","Menjual perkebunan negara ke Belanda","Wajib menyerahkan setengah panen gratis","Mencetak uang Jepang"],
+["Mengapa rencana PNI partai tunggal dibatalkan?","Ditolak seluruh anggota PPKI dan gubernur","Dikhawatirkan memberi kesan RI otoriter/fasis","Tak ada calon ketua","Bertentangan dengan Linggarjati","Kas negara tidak cukup"],
+["Mengapa sambutan terhadap AFNEI berubah menjadi perlawanan?","Sekutu membubarkan kabinet","Sekutu diboncengi NICA yang berupaya menguasai kembali Indonesia","Sekutu menolak melucuti Jepang di Jawa","Rakyat dipaksa kerja perkebunan","Sekutu membakar gedung Jakarta"],
+["Pemicu ultimatum yang berujung Pertempuran Surabaya 10 November?","Perobekan bendera di Hotel Yamato","Tewasnya Brigjen A.W.S. Mallaby dalam insiden dekat Jembatan Merah","Serangan ke markas Jepang Gunungsari","Gubernur Soerjo ditangkap","Pelabuhan Tanjung Perak dibakar"],
+["Tujuan bumi hangus Bandung Lautan Api?","Pamer persenjataan","Mencegah Sekutu/NICA menggunakan Bandung sebagai markas strategis","Balas pembakaran Yogyakarta","Menghancurkan semua senjata Jepang","Memaksa ibu kota pindah ke Bandung"],
+["Taktik TKR pada Pertempuran Ambarawa?","Pagar Betis","Bumi Hangus","Supit Urang/pengepungan rangkap","Perang urat saraf","Serangan Fajar"],
+["Latar belakang Puputan Margarana?","Menolak pembentukan NIT dan Linggarjati tidak memasukkan Bali ke RI","Serangan Jepang ke Ciung Wanara","Blokade seluruh pelabuhan Bali oleh Inggris","Tokoh adat ditangkap Sekutu","Konflik laskar dan tentara di Tabanan"],
+["Pemicu Pertempuran Lima Hari Semarang?","Tawanan Jepang kabur dari Cepiring dan isu air Siranda diracuni; dr. Kariadi gugur","NICA mendarat di Tanjung Emas","Jepang menolak Wongsonegoro","Antara dibakar Kido Butai","Ultimatum Jepang agar BKR menyerahkan senjata"],
+["Tujuan utama Agresi Militer I Belanda?","Menangkap Soekarno-Hatta di Yogyakarta","Menguasai perkebunan/pertambangan untuk memulihkan ekonomi Belanda","Membubarkan KTN","Mengusir Inggris dari Asia Tenggara","Menggagalkan KMB"],
+["Langkah penyelamatan pemerintahan saat Agresi II?","Soekarno-Hatta ikut gerilya","Mandat/radiogram kepada Syafruddin Prawiranegara untuk membentuk PDRI","Pemerintahan pindah resmi ke Surabaya","Menyerahkan kedaulatan kepada PBB","Membubarkan TNI"],
+["Arti politis Serangan Umum 1 Maret 1949?","Belanda menyerah dan keluar Jawa","Menunjukkan RI/TNI masih eksis dan mampu menyerang terorganisasi, mematahkan propaganda Belanda","Ibu kota pindah dari Bukittinggi ke Yogyakarta hari itu","PBB mengembargo AS","BFO bubar"],
+["Tokoh pemimpin kekerasan pasukan khusus Belanda di Sulawesi Selatan 1946–1947?","Philip Christison","E.C. Mansergh","Raymond Westerling","T.E.D. Kelly","Van Mook"],
+["Mengapa Hoge Veluwe (April 1946) gagal?","Perbedaan pengakuan wilayah de facto dan bentuk hubungan Indonesia-Belanda/Persemakmuran","Delegasi RI tidak hadir","Agresi II terjadi saat sidang","Inggris membatalkan mediator","Belanda menuntut 10 miliar gulden"],
+["Wilayah de facto RI menurut Linggarjati?","Seluruh Hindia Belanda termasuk Irian","Jawa, Sumatra, dan Madura","Jawa Tengah, Yogyakarta, sebagian Sumatra","Jawa dan Bali","Indonesia barat dan tengah"],
+["Dampak Renville bagi militer/teritorial RI?","Wilayah menyempit sesuai Garis Van Mook dan pasukan TNI hijrah dari kantong gerilya Jawa Barat","TNI dibubarkan dan diganti KNIL","Soekarno mundur","RI kehilangan diplomasi luar negeri","Perkebunan diserahkan gratis"],
+["Negara pilihan Indonesia sebagai wakil KTN?","Belgia","Amerika Serikat","Australia","Inggris","India"],
+["Kesepakatan Roem-Royen yang membuka jalan penyelesaian?","RIS dibubarkan dan NKRI langsung dipulihkan","Belanda menghentikan operasi, membebaskan tahanan politik, dan RI kembali ke Yogyakarta","Irian Barat langsung diserahkan","Utang dihapus","Belanda keluar Asia Tenggara 48 jam"],
+["Tujuan Konferensi Inter-Indonesia?","Rencana serangan gabungan merebut Jakarta","Menyamakan persepsi RI dan BFO sebelum KMB","Membubarkan semua negara bagian","Menolak UNCI","Menetapkan bahasa Belanda dan Indonesia sebagai bahasa negara"],
+["Ganjalan keputusan KMB bagi Indonesia?","Belanda tidak mengakui RIS","Status Irian Barat ditunda penyelesaiannya","KNIL menjadi inti APRIS","Indonesia menjadi persemakmuran 50 tahun","Ibu kota RIS pindah ke Den Haag"],
+["Mengapa UNCI menggantikan KTN?","Semua anggota KTN mengundurkan diri","KTN gagal mencegah Agresi II; UNCI memiliki mandat lebih kuat","Perang dingin membubarkan KTN","Indonesia meminta seluruh anggota Asia","KTN selesai setelah Renville"],
+["Aksi serikat buruh pelabuhan Australia memboikot kapal Belanda dikenal?","Operation Product","Operation Kraai","Black Armada","Red Cross Mission","Asian Relations Conference"],
+["Negara pertama yang mengakui RI secara de jure (menurut soal)?","India","Australia","Mesir","Amerika Serikat","Filipina"],
+["Peran Sutan Sjahrir pada Agustus 1947?","Menandatangani pengakuan di Amsterdam","Berpidato di sidang DK PBB, Lake Success, mengecam Agresi I","Memimpin Roem-Royen","Mendirikan PDRI","Memimpin Serangan Umum"],
+["Keteladanan Jenderal Soedirman saat Agresi II?","Ditawan bersama Soekarno","Memimpin gerilya dari tandu meski sakit","Delegasi militer KMB","Mengeluarkan maklumat partai","Menyumbang semua kekayaan"],
+["Kontribusi Sultan HB IX?","Memimpin Medan Area","Yogyakarta bergabung RI, menjadi ibu kota sementara, dan membantu biaya pemerintahan","Ketua delegasi Linggarjati/Renville","Merumuskan perang gerilya","Pidato Radio Pemberontakan"],
+["Penerima mandat pembentukan PDRI?","Amir Sjarifuddin","Syafruddin Prawiranegara","Mohamad Roem","A.A. Maramis","Ali Sastroamidjojo"],
+["Pemimpin delegasi RI dalam KMB?","Soekarno","Mohammad Hatta","Sutan Sjahrir","Agus Salim","Sultan HB IX"],
+["Peran Bung Tomo di Surabaya?","Gubernur penandatangan gencatan senjata","Membangkitkan semangat rakyat melalui pidato di Radio Pemberontakan","Memimpin delegasi Mallaby","Merancang Supit Urang","Komandan tertinggi TKR Jawa"],
+["Diplomat berjuluk The Grand Old Man?","L.N. Palar","H. Agus Salim","Soedarsono","Sartono","J. Leimena"],
+["Peran A.H. Nasution?","Delegasi Roem-Royen","Divisi Siliwangi dan Panglima Komando Jawa; merumuskan strategi gerilya","Wakil RI pertama di PBB","Perdana Menteri","Pemimpin Ciung Wanara"],
+["Menteri Perburuhan pertama dan aktif di pers perjuangan?","Fatmawati","S.K. Trimurti","Emmy Saelan","Maria Ulfah","Fransiska Fanggidaej"],
+["Peran Soeharto dalam Serangan Umum 1 Maret?","Gencatan senjata Renville","Memimpin pasukan di lapangan dalam serangan sekitar enam jam","Pidato di DK PBB","Radiogram PDRI","Menggantikan Soedirman"],
+["Pelajaran sinergi perjuangan fisik dan diplomasi?","Kekerasan selalu solusi","Prinsip teguh perlu kecakapan negosiasi dan dukungan global","Berunding hanya setelah lawan menyerah","Kelompok lebih penting dari negara","Militer tak berpengaruh pada diplomasi"],
+["Pelajaran perbedaan golongan tua-muda?","Mengambil alih sepihak","Memadukan idealisme muda dan pengalaman tua lewat dialog","Mengabaikan orang tua","Memaksakan kehendak","Pasif menghindari perbedaan"],
+["Aktualisasi persatuan di era digital?","Bergaul hanya dengan suku sama","Menolak hoaks, provokasi, dan ujaran kebencian","Menyeragamkan budaya","Mengutamakan golongan","Mengisolasi dari teknologi"],
+["Nilai integritas dari Sultan HB IX dan Soedirman?","Pengabdian, tanggung jawab, dan pengorbanan untuk rakyat","Pengorbanan hanya saat perang","Pemimpin boleh memakai fasilitas untuk pribadi","Tugas berat selalu diserahkan","Amanah boleh diabaikan"],
+["Inspirasi kecakapan diplomat bagi pemuda?","Menutup diri dari dunia","Menguasai bahasa asing, lintas budaya, dan wawasan global","Bergantung pada negara maju","Budaya asing selalu unggul","Menghindari forum internasional"],
+["Bela negara nonfisik masa damai?","Boikot teknologi luar","Literasi digital, keamanan siber, prestasi iptek/seni/olahraga","Pelajar wajib latihan militer","Mengambil alih aparat","Menolak kerja sama luar"],
+["Pelajaran ekonomi dari blokade dan ORI?","Kemandirian ekonomi, kreativitas usaha, dan produk lokal","Menutup perdagangan permanen","Menghindari teknologi","Bergantung impor","Membatasi UMKM"],
+["Makna peran pers dan seniman revolusi?","Ekspresi tanpa etika/fakta","Media, literasi, seni untuk narasi positif, melawan disinformasi, dan merawat kebangsaan","Seni patriotik harus perang","Berita viral tak perlu verifikasi","Seni tak membentuk karakter"],
+["Pelajaran menerima hasil perundingan pahit?","Menyerah mudah","Kedewasaan mengendalikan ego demi kepentingan jangka panjang","Menyalahkan pihak lain","Menolak kompromi","Mengabaikan tujuan"],
+["Tantangan modern yang menuntut semangat juang?","Invasi kerajaan Eropa kuno","Korupsi, narkoba, krisis identitas, dan ketertinggalan sains-teknologi","Pelestarian budaya","Kerja sama ASEAN","Literasi digital dan inovasi"]
+];
+const correct = ["B","C","C","B","C","A","B","B","B","B","B","B","B","C","A","A","B","B","B","C","A","B","A","C","B","B","B","B","C","C","B","B","B","B","B","B","B","B","B","B","B","B","B","A","B","B","A","B","B","B"];
+const categories=["Pembentukan Pemerintahan","Perjuangan Fisik","Diplomasi","Tokoh","Refleksi"];
+const letters=["A","B","C","D","E"];
+let mode="key", idx=0, keyAnswers=JSON.parse(localStorage.getItem("histKey")||"{}"), userAnswers=JSON.parse(localStorage.getItem("histPractice")||"{}"), practiceSet=data.map((_,i)=>i), finished=false;
+function cat(i){return categories[Math.floor(i/10)]}
+function setMode(m){mode=m;idx=0;if(m==="key")practiceSet=data.map((_,i)=>i);else practiceSet=data.map((_,i)=>i);document.getElementById("tabKey").classList.toggle("active",m==="key");document.getElementById("tabPractice").classList.toggle("active",m==="practice");document.getElementById("modeNote").textContent=m==="key"?"Pilih jawaban yang menurutmu benar untuk setiap nomor, lalu simpan kunci jawaban.":"Latihan menggunakan kunci yang kamu simpan. Jawabanmu tidak terlihat dari kunci saat mengerjakan.";document.getElementById("saveKey").classList.toggle("hidden",m!=="key");document.getElementById("finish").classList.toggle("hidden",m!=="practice");document.getElementById("retryWrong").classList.toggle("hidden",m!=="practice"||!finished);render()}
+function active(){return mode==="key"?keyAnswers:userAnswers}
+function render(){let qidx=practiceSet[idx]??idx;let q=data[qidx];document.getElementById("qNum").textContent=`Soal ${qidx+1} / 50`;document.getElementById("category").textContent=cat(qidx);document.getElementById("question").textContent=q[0];let ch=document.getElementById("choices");ch.innerHTML="";q.slice(1).forEach((opt,j)=>{let label=document.createElement("label");label.className="choice";label.innerHTML=`<input type="radio" name="answer" value="${letters[j]}"><span><b>${letters[j]}.</b> ${opt}</span>`;let radio=label.querySelector("input");radio.checked=active()[qidx]===letters[j];radio.onchange=()=>{active()[qidx]=letters[j];if(mode==="key"){localStorage.setItem("histKey",JSON.stringify(keyAnswers))}else localStorage.setItem("histPractice",JSON.stringify(userAnswers));renderGrid();updateStatus();showFeedback()};ch.append(label)});showFeedback();renderGrid();updateStatus()}
+function showFeedback(){let box=document.getElementById("feedback");if(mode!=="practice"||!finished){box.className="hidden";box.innerHTML="";return}let qidx=practiceSet[idx],ans=userAnswers[qidx],right=keyAnswers[qidx];box.className="feedback "+(ans===right?"good":"bad");box.textContent=ans===right?`Benar! Jawaban: ${right}`:`Belum tepat. Jawaban yang benar: ${right}`}
+function renderGrid(){let g=document.getElementById("numberGrid");g.innerHTML="";let total=mode==="practice"?practiceSet.length:50;for(let n=0;n<total;n++){let real=mode==="practice"?practiceSet[n]:n;let b=document.createElement("button");b.className="num";b.textContent=real+1;if(active()[real])b.classList.add("done");if(real===practiceSet[idx]&&mode==="practice"||real===idx&&mode==="key")b.classList.add("current");if(finished&&mode==="practice"&&userAnswers[real]!==keyAnswers[real])b.classList.add("wrong");b.onclick=()=>{idx=n;render()};g.append(b)}}
+function updateStatus(){let filled=Object.keys(keyAnswers).length;let count=mode==="practice"?Object.keys(userAnswers).length:filled;document.getElementById("statusText").textContent=mode==="key"?`Kunci: ${filled}/50 terisi`:`Latihan: ${count}/${practiceSet.length} terjawab`;document.getElementById("bar").style.width=(count/(mode==="practice"?practiceSet.length:50)*100)+"%";document.getElementById("practiceScore").classList.toggle("hidden",!finished||mode!=="practice")}
+function prevQ(){if(idx>0){idx--;render()}}function nextQ(){if(idx<(mode==="practice"?practiceSet.length:50)-1){idx++;render()}}
+function saveKey(){localStorage.setItem("histKey",JSON.stringify(keyAnswers));alert("Kunci jawaban tersimpan di browser ini.");}
+function finishPractice(){if(practiceSet.some(i=>!keyAnswers[i])){alert("Kunci jawaban belum lengkap. Isi dan simpan semua 50 jawaban terlebih dahulu.");return}finished=true;let right=practiceSet.filter(i=>userAnswers[i]===keyAnswers[i]).length;document.getElementById("practiceScore").textContent=`Nilai ${right}/${practiceSet.length} (${Math.round(right/practiceSet.length*100)}%)`;document.getElementById("retryWrong").classList.remove("hidden");render()}
+function retryWrong(){practiceSet=practiceSet.filter(i=>userAnswers[i]!==keyAnswers[i]);if(!practiceSet.length){alert("Tidak ada soal salah!");return}idx=0;finished=false;document.getElementById("practiceScore").classList.add("hidden");render()}
+function resetAnswers(){if(confirm("Hapus semua jawaban latihan?")){userAnswers={};localStorage.removeItem("histPractice");practiceSet=data.map((_,i)=>i);finished=false;idx=0;render()}}
+render();
+</script></body></html>
