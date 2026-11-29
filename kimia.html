@@ -7,38 +7,110 @@
 <style>
 :root{{--bg:#0d1322;--panel:#172238;--panel2:#202e48;--text:#edf3ff;--muted:#a9b8d3;--accent:#75a7ff;--green:#58d6a0;--red:#ff737e}}
 *{{box-sizing:border-box}}body{{margin:0;background:linear-gradient(140deg,#0c1424,#111b2e);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}}
-.wrap{{max-width:920px;margin:auto;padding:20px}}header{{margin:10px 0 22px}}h1{{font-size:clamp(26px,5vw,38px);margin:0}}header p{{color:var(--muted);margin:8px 0}}
+.wrap{{max-width:920px;margin:auto;padding:20px}}
+.back-link{{display:inline-block;margin-bottom:15px;color:#75a7ff;text-decoration:none;font-weight:500;transition:.2s}}
+.back-link:hover{{color:#a6c7ff;transform:translateX(-3px)}}
+header{{margin:10px 0 22px}}h1{{font-size:clamp(26px,5vw,38px);margin:0}}header p{{color:var(--muted);margin:8px 0}}
 .panel{{background:var(--panel);border:1px solid #2a3b59;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 30px #0002}}
 button,select{{background:var(--panel2);color:var(--text);border:1px solid #415778;border-radius:11px;padding:11px 14px;font:inherit;cursor:pointer}}button:hover{{border-color:var(--accent)}}button.primary{{background:#315b9c;border-color:#5688d4}}button.danger{{border-color:#96535c}}.row{{display:flex;gap:10px;flex-wrap:wrap;align-items:center}}.tabs{{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}}
 .tab{{padding:8px 12px;border-radius:999px;background:#18253b;color:var(--muted);border:1px solid #344764;cursor:pointer}}.tab.active{{background:#2d4f83;color:white}}
 label{{display:block;color:var(--muted);margin:7px 0}}input[type=text]{{width:100%;max-width:320px;background:#0d1728;color:white;border:1px solid #3b4f6e;border-radius:8px;padding:10px}}
 .small{{font-size:13px;color:var(--muted)}}.question{{font-size:18px;font-weight:650;line-height:1.5;margin:8px 0 16px}}.option{{display:flex;gap:10px;align-items:flex-start;background:#1c2a41;border:1px solid #334965;padding:12px;border-radius:12px;margin:8px 0;cursor:pointer}}.option:hover{{border-color:var(--accent)}}.option input{{margin-top:4px;accent-color:var(--accent)}}.correct{{border-color:var(--green)!important}}.incorrect{{border-color:var(--red)!important}}
 .badge{{display:inline-block;border:1px solid #47617e;border-radius:999px;padding:4px 9px;font-size:12px;color:#bdd0ec;margin-right:5px}}.hidden{{display:none!important}}.progress{{height:8px;background:#26364f;border-radius:9px;overflow:hidden;margin:12px 0}}.progress span{{display:block;height:100%;background:var(--accent);width:0}}.notice{{padding:10px;border-radius:10px;background:#223550;color:#c7d8f2;margin:10px 0}}.score{{font-size:26px;font-weight:700}}.answer-row{{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2c3d56}}@media(max-width:600px){{.wrap{{padding:12px}}.panel{{padding:14px}}.answer-row{{grid-template-columns:1fr 95px}}}}
-</style></head><body><div class="wrap">
-<header><h1>Latihan Kimia</h1><p>Redoks & Elektrokimia · 40 soal · kunci jawaban dapat kamu atur sendiri</p></header>
-<div class="panel"><div class="row"><button class="primary" onclick="showMode('key')">Atur Kunci</button><button onclick="showMode('practice')">Mulai Latihan</button><button onclick="showMode('review')">Review</button></div><p id="savedInfo" class="small"></p></div>
-<section id="keyMode" class="panel"><h2>Pengaturan Kunci Jawaban</h2><p class="small">Pilih kunci untuk setiap nomor. Simpan untuk digunakan saat penilaian. Untuk soal pilihan satu jawaban gunakan pilihan A–D.</p><div class="tabs"><button class="tab active" onclick="filterKey('all',this)">Semua</button><button class="tab" onclick="filterKey('redoks',this)">Redoks</button><button class="tab" onclick="filterKey('elektrokimia',this)">Elektrokimia</button></div><div id="keyList"></div><div class="row"><button class="primary" onclick="saveKey()">Simpan Kunci</button><button onclick="clearKey()">Hapus Kunci</button></div></section>
-<section id="practiceMode" class="panel hidden"><h2>Mode Latihan</h2><div class="row"><label>Filter materi <select id="filterPractice" onchange="renderPractice()"><option value="all">Semua soal</option><option value="redoks">Redoks</option><option value="elektrokimia">Elektrokimia</option></select></label><label>Urutan <select id="orderPractice" onchange="renderPractice()"><option value="original">Urutan</option><option value="shuffle">Acak</option></select></label></div><div class="notice" id="practiceNotice">Pilih jawaban, lalu tekan Periksa untuk melihat nilai.</div><div id="practiceList"></div><div class="row"><button class="primary" onclick="gradePractice()">Periksa Jawaban</button><button onclick="retryWrong()">Latihan Ulang yang Salah</button><button onclick="resetPractice()">Reset Jawaban</button></div><div id="result"></div></section>
-<section id="reviewMode" class="panel hidden"><h2>Review</h2><p class="small">Menampilkan jawaban yang sudah kamu simpan dan kunci yang telah diatur.</p><div id="reviewList"></div></section>
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back-link">← Kembali ke RuangBelajar</a>
+
+<header>
+<h1>Latihan Kimia</h1>
+<p>Redoks & Elektrokimia · 40 soal · kunci jawaban dapat kamu atur sendiri</p>
+</header>
+
+<div class="panel">
+<div class="row">
+<button class="primary" onclick="showMode('key')">Atur Kunci</button>
+<button onclick="showMode('practice')">Mulai Latihan</button>
+<button onclick="showMode('review')">Review</button>
 </div>
+<p id="savedInfo" class="small"></p>
+</div>
+
+<section id="keyMode" class="panel">
+<h2>Pengaturan Kunci Jawaban</h2>
+<p class="small">Pilih kunci untuk setiap nomor. Simpan untuk digunakan saat penilaian. Untuk soal pilihan satu jawaban gunakan pilihan A–D.</p>
+<div class="tabs">
+<button class="tab active" onclick="filterKey('all',this)">Semua</button>
+<button class="tab" onclick="filterKey('redoks',this)">Redoks</button>
+<button class="tab" onclick="filterKey('elektrokimia',this)">Elektrokimia</button>
+</div>
+<div id="keyList"></div>
+<div class="row">
+<button class="primary" onclick="saveKey()">Simpan Kunci</button>
+<button onclick="clearKey()">Hapus Kunci</button>
+</div>
+</section>
+
+<section id="practiceMode" class="panel hidden">
+<h2>Mode Latihan</h2>
+<div class="row">
+<label>Filter materi
+<select id="filterPractice" onchange="renderPractice()">
+<option value="all">Semua soal</option>
+<option value="redoks">Redoks</option>
+<option value="elektrokimia">Elektrokimia</option>
+</select>
+</label>
+<label>Urutan
+<select id="orderPractice" onchange="renderPractice()">
+<option value="original">Urutan</option>
+<option value="shuffle">Acak</option>
+</select>
+</label>
+</div>
+<div class="notice" id="practiceNotice">Pilih jawaban, lalu tekan Periksa untuk melihat nilai.</div>
+<div id="practiceList"></div>
+<div class="row">
+<button class="primary" onclick="gradePractice()">Periksa Jawaban</button>
+<button onclick="retryWrong()">Latihan Ulang yang Salah</button>
+<button onclick="resetPractice()">Reset Jawaban</button>
+</div>
+<div id="result"></div>
+</section>
+
+<section id="reviewMode" class="panel hidden">
+<h2>Review</h2>
+<p class="small">Menampilkan jawaban yang sudah kamu simpan dan kunci yang telah diatur.</p>
+<div id="reviewList"></div>
+</section>
+
+</div>
+
 <script>
 const questions=[["redoks", "Bilangan oksidasi", "Bilangan oksidasi (biloks) unsur O dalam senyawa H₂O adalah …", ["−2", "−1", "0", "+1"], 0, 1], ["redoks", "Bilangan oksidasi", "Bilangan oksidasi H dalam HCl adalah …", ["+1", "−1", "0", "+2"], 0, 1], ["redoks", "Bilangan oksidasi", "Biloks S dalam H₂SO₄ adalah …", ["+4", "+6", "+2", "−2"], 1, 1], ["redoks", "Bilangan oksidasi", "Biloks Mn dalam KMnO₄ adalah …", ["+2", "+4", "+6", "+7"], 3, 1], ["redoks", "Bilangan oksidasi", "Biloks Cr dalam ion Cr₂O₇²⁻ adalah …", ["+3", "+5", "+6", "+7"], 2, 1], ["redoks", "Konsep redoks", "Peristiwa oksidasi menurut konsep elektron adalah …", ["Menerima elektron", "Melepaskan elektron", "Mengikat oksigen saja", "Menurunkan biloks"], 1, 1], ["redoks", "Konsep redoks", "Peristiwa reduksi menurut konsep elektron adalah …", ["Melepaskan elektron", "Menerima elektron", "Menaikkan biloks", "Mengikat hidrogen saja"], 1, 1], ["redoks", "Identifikasi", "Pada reaksi Zn + Cu²⁺ → Zn²⁺ + Cu, zat yang mengalami oksidasi adalah …", ["Zn", "Cu²⁺", "Cu", "Tidak ada"], 0, 1], ["redoks", "Identifikasi", "Pada reaksi Zn + Cu²⁺ → Zn²⁺ + Cu, zat yang mengalami reduksi adalah …", ["Zn", "Zn²⁺", "Cu²⁺", "Cu"], 2, 1], ["redoks", "Oksidator-reduktor", "Dalam reaksi Fe²⁺ → Fe³⁺ + e⁻, Fe²⁺ bertindak sebagai …", ["Oksidator", "Reduktor", "Katalis", "Tidak terlibat redoks"], 1, 1], ["redoks", "Oksidator-reduktor", "Zat yang menyebabkan zat lain teroksidasi disebut …", ["Reduktor", "Oksidator", "Katalis", "Produk"], 1, 1], ["redoks", "Bilangan oksidasi", "Biloks Cl dalam ion ClO₃⁻ adalah …", ["+1", "+3", "+5", "+7"], 2, 1], ["redoks", "Bilangan oksidasi", "Biloks N dalam NH₃ adalah …", ["−3", "−1", "+1", "+3"], 0, 1], ["redoks", "Bilangan oksidasi", "Biloks C dalam CO₂ adalah …", ["+2", "+4", "−2", "0"], 1, 1], ["redoks", "Identifikasi", "Reaksi yang termasuk reaksi redoks adalah …", ["NaCl → Na⁺ + Cl⁻", "HCl + NaOH → NaCl + H₂O", "Mg + 2HCl → MgCl₂ + H₂", "AgNO₃ + NaCl → AgCl + NaNO₃"], 2, 1], ["redoks", "Penyetaraan", "Koefisien O₂ pada reaksi 2H₂ + O₂ → 2H₂O adalah …", ["1", "2", "3", "4"], 0, 1], ["redoks", "Konsep redoks", "Jika biloks suatu unsur meningkat, unsur tersebut mengalami …", ["Reduksi", "Oksidasi", "Netralisasi", "Disosiasi"], 1, 1], ["redoks", "Konsep redoks", "Jika biloks suatu unsur menurun, unsur tersebut mengalami …", ["Oksidasi", "Reduksi", "Hidrolisis", "Ionisasi"], 1, 1], ["redoks", "Bilangan oksidasi", "Biloks unsur bebas seperti Fe, O₂, dan N₂ adalah …", ["−1", "0", "+1", "Tergantung jumlah atom"], 1, 1], ["redoks", "Oksidator-reduktor", "Pada reaksi 2Na + Cl₂ → 2NaCl, pasangan yang benar adalah …", ["Na oksidator, Cl₂ reduktor", "Na reduktor, Cl₂ oksidator", "Keduanya oksidator", "Keduanya reduktor"], 1, 1], ["elektrokimia", "Sel volta", "Pada sel volta, reaksi oksidasi berlangsung di …", ["Katode", "Anode", "Jembatan garam", "Elektrolit"], 1, 1], ["elektrokimia", "Sel volta", "Pada sel volta, elektron mengalir melalui rangkaian luar dari …", ["Katode ke anode", "Anode ke katode", "Larutan ke jembatan garam", "Jembatan garam ke anode"], 1, 1], ["elektrokimia", "Sel volta", "Pada sel elektrokimia, tempat berlangsungnya reduksi adalah …", ["Anode", "Katode", "Elektroda negatif selalu", "Jembatan garam"], 1, 1], ["elektrokimia", "Sel volta", "Fungsi jembatan garam pada sel volta adalah …", ["Menghasilkan elektron", "Menjaga keseimbangan muatan ion", "Menghentikan reaksi", "Menaikkan massa elektroda"], 1, 1], ["elektrokimia", "Potensial sel", "Rumus potensial sel standar adalah …", ["E°anode − E°katode", "E°katode − E°anode", "E°katode + E°anode selalu", "E°sel = 0"], 1, 1], ["elektrokimia", "Sel volta", "Dalam sel volta yang bekerja spontan, nilai E°sel adalah …", ["Negatif", "Nol", "Positif", "Tidak dapat ditentukan"], 2, 1], ["elektrokimia", "Sel elektrolisis", "Pada elektrolisis, energi yang digunakan untuk menjalankan reaksi berasal dari …", ["Reaksi spontan saja", "Sumber listrik luar", "Jembatan garam", "Panas lingkungan saja"], 1, 1], ["elektrokimia", "Elektrolisis", "Pada sel elektrolisis, anode merupakan elektroda …", ["Negatif", "Positif", "Netral", "Selalu inert"], 1, 1], ["elektrokimia", "Elektrolisis", "Pada sel elektrolisis, katode merupakan elektroda …", ["Positif", "Negatif", "Netral", "Selalu terbuat dari karbon"], 1, 1], ["elektrokimia", "Hukum Faraday", "Muatan listrik (Q) dapat dihitung menggunakan rumus …", ["Q = I/t", "Q = I × t", "Q = t/I", "Q = I + t"], 1, 1], ["elektrokimia", "Hukum Faraday", "Satuan SI untuk kuat arus listrik adalah …", ["Volt", "Ohm", "Ampere", "Coulomb"], 2, 1], ["elektrokimia", "Hukum Faraday", "Satuan muatan listrik adalah …", ["Ampere", "Volt", "Coulomb", "Watt"], 2, 1], ["elektrokimia", "Korosi", "Korosi besi merupakan proses …", ["Reduksi besi", "Oksidasi besi", "Pengendapan besi", "Peleburan besi"], 1, 1], ["elektrokimia", "Korosi", "Salah satu cara mencegah korosi besi adalah …", ["Membiarkan lembap", "Melapisi permukaan dengan cat", "Menambahkan air garam", "Menggores lapisan pelindung"], 1, 1], ["elektrokimia", "Sel volta", "Pada sel Zn-Cu, jika Zn menjadi anode maka Zn mengalami …", ["Reduksi menjadi Zn", "Oksidasi menjadi Zn²⁺", "Pengendapan Cu", "Tidak berubah"], 1, 1], ["elektrokimia", "Elektrolisis", "Pada elektrolisis larutan CuSO₄ dengan elektroda inert, ion yang dapat direduksi di katode adalah …", ["Cu²⁺", "SO₄²⁻", "H⁺ saja selalu", "O₂"], 0, 1], ["elektrokimia", "Elektrolisis", "Pada proses elektrolisis, reaksi di anode adalah …", ["Reduksi", "Oksidasi", "Netralisasi", "Pembentukan garam saja"], 1, 1], ["elektrokimia", "Sel elektrokimia", "Pernyataan yang benar mengenai sel volta adalah …", ["Mengubah energi listrik menjadi kimia", "Mengubah energi kimia menjadi listrik", "Tidak terjadi reaksi redoks", "Selalu memerlukan sumber listrik luar"], 1, 1], ["elektrokimia", "Sel elektrolisis", "Pernyataan yang tepat tentang elektrolisis adalah …", ["Reaksi redoks dipaksa oleh arus listrik", "Reaksi berlangsung spontan tanpa listrik", "Anode selalu negatif", "Katode selalu positif"], 0, 1], ["elektrokimia", "Konsep elektrokimia", "Dalam sel elektrokimia, oksidasi dan reduksi berlangsung …", ["Di lokasi yang sama selalu", "Sebagai pasangan reaksi", "Tanpa transfer elektron", "Hanya pada larutan asam"], 1, 1]];
+
 const letters=['A','B','C','D'];
 let activeKeyFilter='all', practiceOrder=questions.map((_,i)=>i), wrongOnly=null;
 const KEY='ruangbelajar_kimia_key_v1', ANS='ruangbelajar_kimia_answers_v1';
-function read(k,def){{try{{return JSON.parse(localStorage.getItem(k))??def}}catch{{return def}}}}
-let answerKey=read(KEY,{{}}),answers=read(ANS,{{}});
-function showMode(mode){{['key','practice','review'].forEach(m=>document.getElementById(m+'Mode').classList.toggle('hidden',m!==mode));if(mode==='key')renderKeys();if(mode==='practice')renderPractice();if(mode==='review')renderReview();}}
-function filterKey(f,btn){{activeKeyFilter=f;document.querySelectorAll('#keyMode .tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderKeys()}}
-function renderKeys(){{let list=document.getElementById('keyList');list.innerHTML='';questions.forEach((q,i)=>{{if(activeKeyFilter!=='all'&&q[0]!==activeKeyFilter)return;let div=document.createElement('div');div.className='answer-row';div.innerHTML=`<div><span class="badge">${{i+1}}</span><span class="badge">${{q[0]==='redoks'?'Redoks':'Elektrokimia'}}</span><div class="small">${{q[2]}}</div></div><select id="key_${{i}}"><option value="">-- kunci --</option>${{letters.map((l,j)=>`<option value="${{j}}" ${{String(answerKey[i])===String(j)?'selected':''}}>${{l}}</option>`).join('')}}</select>`;list.appendChild(div)}});updateSaved()}}
-function saveKey(){{questions.forEach((q,i)=>{{let el=document.getElementById('key_'+i);if(el){{if(el.value==='')delete answerKey[i];else answerKey[i]=Number(el.value)}}}});localStorage.setItem(KEY,JSON.stringify(answerKey));updateSaved();alert('Kunci jawaban tersimpan di browser.');}}
-function clearKey(){{if(confirm('Hapus semua kunci jawaban yang disimpan?')){{answerKey={{}};localStorage.removeItem(KEY);renderKeys()}}}}
-function updateSaved(){{let n=Object.keys(answerKey).length;document.getElementById('savedInfo').textContent=`Kunci tersimpan: ${{n}}/${{questions.length}} soal · Jawaban latihan tersimpan: ${{Object.keys(answers).length}} soal`;}}
-function renderPractice(){{let f=document.getElementById('filterPractice').value,ids=practiceOrder.filter(i=>(f==='all'||questions[i][0]===f)&&(wrongOnly===null||wrongOnly.includes(i)));let list=document.getElementById('practiceList');list.innerHTML='';ids.forEach(i=>{{let q=questions[i],div=document.createElement('div');div.className='panel';div.innerHTML=`<div><span class="badge">Nomor ${{i+1}}</span><span class="badge">${{q[0]==='redoks'?'Redoks':'Elektrokimia'}}</span><span class="badge">${{q[1]}}</span></div><div class="question">${{q[2]}}</div>${{q[3].map((opt,j)=>`<label class="option"><input type="radio" name="q_${{i}}" value="${{j}}" ${{String(answers[i])===String(j)?'checked':''}} onchange="saveAnswer(${i},${{j}})"><span><b>${{letters[j]}}.</b> ${{opt}}</span></label>`).join('')}}`;list.appendChild(div)}});document.getElementById('practiceNotice').textContent=wrongOnly===null?'Pilih jawaban, lalu tekan Periksa untuk melihat nilai.':'Mode latihan ulang: hanya soal yang sebelumnya salah.';}}
-function saveAnswer(i,j){{answers[i]=j;localStorage.setItem(ANS,JSON.stringify(answers));updateSaved()}}
-function gradePractice(){{if(Object.keys(answerKey).length===0){{alert('Atur dan simpan kunci jawaban terlebih dahulu.');return}}let f=document.getElementById('filterPractice').value,ids=practiceOrder.filter(i=>(f==='all'||questions[i][0]===f)&&(wrongOnly===null||wrongOnly.includes(i)));let scored=ids.filter(i=>answerKey[i]!==undefined),correct=scored.filter(i=>Number(answers[i])===Number(answerKey[i]));let wrong=scored.filter(i=>Number(answers[i])!==Number(answerKey[i]));let score=scored.length?Math.round(correct.length/scored.length*100):0;document.getElementById('result').innerHTML=`<div class="panel"><div class="score">Nilai: ${{score}}</div><p>Benar ${{correct.length}} dari ${{scored.length}} soal yang memiliki kunci. ${{ids.length-scored.length}} soal belum memiliki kunci.</p><p>Jawaban salah: ${{wrong.length}}</p></div>`;wrongOnly=wrong;renderPractice();}}
-function retryWrong(){{if(!wrongOnly||wrongOnly.length===0){{alert('Belum ada daftar soal salah. Periksa jawaban terlebih dahulu.');return}}wrongOnly=[...wrongOnly];wrongOnly.forEach(i=>delete answers[i]);localStorage.setItem(ANS,JSON.stringify(answers));renderPractice();document.getElementById('result').innerHTML='';}}
-function resetPractice(){{if(confirm('Hapus semua jawaban latihan?')){{answers={{}};wrongOnly=null;localStorage.removeItem(ANS);renderPractice();document.getElementById('result').innerHTML='';updateSaved()}}}}
-function renderReview(){{let out=document.getElementById('reviewList');out.innerHTML='';questions.forEach((q,i)=>{{let user=answers[i],key=answerKey[i],div=document.createElement('div');div.className='panel';div.innerHTML=`<span class="badge">Soal ${{i+1}}</span><span class="badge">${{q[0]==='redoks'?'Redoks':'Elektrokimia'}}</span><div class="question">${{q[2]}}</div><p>Jawabanmu: <b>${{user===undefined?'Belum dijawab':letters[user]+' — '+q[3][user]}}</b></p><p>Kunci: <b>${{key===undefined?'Belum diatur':letters[key]+' — '+q[3][key]}}</b></p>${{key!==undefined&&user!==undefined?`<span class="badge">${{Number(user)===Number(key)?'Benar':'Salah'}}</span>`:''}}`;out.appendChild(div)}})}}
+
+function read(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
+let answerKey=read(KEY,{}),answers=read(ANS,{});
+
+function showMode(mode){['key','practice','review'].forEach(m=>document.getElementById(m+'Mode').classList.toggle('hidden',m!==mode));if(mode==='key')renderKeys();if(mode==='practice')renderPractice();if(mode==='review')renderReview();}
+function filterKey(f,btn){activeKeyFilter=f;document.querySelectorAll('#keyMode .tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderKeys()}
+function renderKeys(){let list=document.getElementById('keyList');list.innerHTML='';questions.forEach((q,i)=>{if(activeKeyFilter!=='all'&&q[0]!==activeKeyFilter)return;let div=document.createElement('div');div.className='answer-row';div.innerHTML=`<div><span class="badge">${i+1}</span><span class="badge">${q[0]==='redoks'?'Redoks':'Elektrokimia'}</span><div class="small">${q[2]}</div></div><select id="key_${i}"><option value="">-- kunci --</option>${letters.map((l,j)=>`<option value="${j}" ${String(answerKey[i])===String(j)?'selected':''}>${l}</option>`).join('')}</select>`;list.appendChild(div)});updateSaved()}
+function saveKey(){questions.forEach((q,i)=>{let el=document.getElementById('key_'+i);if(el){if(el.value==='')delete answerKey[i];else answerKey[i]=Number(el.value)}});localStorage.setItem(KEY,JSON.stringify(answerKey));updateSaved();alert('Kunci jawaban tersimpan di browser.');}
+function clearKey(){if(confirm('Hapus semua kunci jawaban yang disimpan?')){answerKey={};localStorage.removeItem(KEY);renderKeys()}}
+function updateSaved(){let n=Object.keys(answerKey).length;document.getElementById('savedInfo').textContent=`Kunci tersimpan: ${n}/${questions.length} soal · Jawaban latihan tersimpan: ${Object.keys(answers).length} soal`;}
+function renderPractice(){let f=document.getElementById('filterPractice').value,ids=practiceOrder.filter(i=>(f==='all'||questions[i][0]===f)&&(wrongOnly===null||wrongOnly.includes(i)));let list=document.getElementById('practiceList');list.innerHTML='';ids.forEach(i=>{let q=questions[i],div=document.createElement('div');div.className='panel';div.innerHTML=`<div><span class="badge">Nomor ${i+1}</span><span class="badge">${q[0]==='redoks'?'Redoks':'Elektrokimia'}</span><span class="badge">${q[1]}</span></div><div class="question">${q[2]}</div>${q[3].map((opt,j)=>`<label class="option"><input type="radio" name="q_${i}" value="${j}" ${String(answers[i])===String(j)?'checked':''} onchange="saveAnswer(${i},${j})"><span><b>${letters[j]}.</b> ${opt}</span></label>`).join('')}`;list.appendChild(div)});document.getElementById('practiceNotice').textContent=wrongOnly===null?'Pilih jawaban, lalu tekan Periksa untuk melihat nilai.':'Mode latihan ulang: hanya soal yang sebelumnya salah.';}
+function saveAnswer(i,j){answers[i]=j;localStorage.setItem(ANS,JSON.stringify(answers));updateSaved()}
+function gradePractice(){if(Object.keys(answerKey).length===0){alert('Atur dan simpan kunci jawaban terlebih dahulu.');return}let f=document.getElementById('filterPractice').value,ids=practiceOrder.filter(i=>(f==='all'||questions[i][0]===f)&&(wrongOnly===null||wrongOnly.includes(i)));let scored=ids.filter(i=>answerKey[i]!==undefined),correct=scored.filter(i=>Number(answers[i])===Number(answerKey[i]));let wrong=scored.filter(i=>Number(answers[i])!==Number(answerKey[i]));let score=scored.length?Math.round(correct.length/scored.length*100):0;document.getElementById('result').innerHTML=`<div class="panel"><div class="score">Nilai: ${score}</div><p>Benar ${correct.length} dari ${scored.length} soal yang memiliki kunci. ${ids.length-scored.length} soal belum memiliki kunci.</p><p>Jawaban salah: ${wrong.length}</p></div>`;wrongOnly=wrong;renderPractice();}
+function retryWrong(){if(!wrongOnly||wrongOnly.length===0){alert('Belum ada daftar soal salah. Periksa jawaban terlebih dahulu.');return}wrongOnly=[...wrongOnly];wrongOnly.forEach(i=>delete answers[i]);localStorage.setItem(ANS,JSON.stringify(answers));renderPractice();document.getElementById('result').innerHTML='';}
+function resetPractice(){if(confirm('Hapus semua jawaban latihan?')){answers={};wrongOnly=null;localStorage.removeItem(ANS);renderPractice();document.getElementById('result').innerHTML='';updateSaved()}}
+function renderReview(){let out=document.getElementById('reviewList');out.innerHTML='';questions.forEach((q,i)=>{let user=answers[i],key=answerKey[i],div=document.createElement('div');div.className='panel';div.innerHTML=`<span class="badge">Soal ${i+1}</span><span class="badge">${q[0]==='redoks'?'Redoks':'Elektrokimia'}</span><div class="question">${q[2]}</div><p>Jawabanmu: <b>${user===undefined?'Belum dijawab':letters[user]+' — '+q[3][user]}</b></p><p>Kunci: <b>${key===undefined?'Belum diatur':letters[key]+' — '+q[3][key]}</b></p>${key!==undefined&&user!==undefined?`<span class="badge">${Number(user)===Number(key)?'Benar':'Salah'}</span>`:''}`;out.appendChild(div)})}
 renderKeys();updateSaved();
-</script></body></html>
+</script>
+</body>
+</html>
