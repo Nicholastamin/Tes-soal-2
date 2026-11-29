@@ -5,18 +5,308 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latihan Kimia - Redoks & Elektrokimia</title>
 <style>
-:root{{--bg:#0d1322;--panel:#172238;--panel2:#202e48;--text:#edf3ff;--muted:#a9b8d3;--accent:#75a7ff;--green:#58d6a0;--red:#ff737e}}
-*{{box-sizing:border-box}}body{{margin:0;background:linear-gradient(140deg,#0c1424,#111b2e);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}}
-.wrap{{max-width:920px;margin:auto;padding:20px}}
-.back-link{{display:inline-block;margin-bottom:15px;color:#75a7ff;text-decoration:none;font-weight:500;transition:.2s}}
-.back-link:hover{{color:#a6c7ff;transform:translateX(-3px)}}
-header{{margin:10px 0 22px}}h1{{font-size:clamp(26px,5vw,38px);margin:0}}header p{{color:var(--muted);margin:8px 0}}
-.panel{{background:var(--panel);border:1px solid #2a3b59;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 30px #0002}}
-button,select{{background:var(--panel2);color:var(--text);border:1px solid #415778;border-radius:11px;padding:11px 14px;font:inherit;cursor:pointer}}button:hover{{border-color:var(--accent)}}button.primary{{background:#315b9c;border-color:#5688d4}}button.danger{{border-color:#96535c}}.row{{display:flex;gap:10px;flex-wrap:wrap;align-items:center}}.tabs{{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}}
-.tab{{padding:8px 12px;border-radius:999px;background:#18253b;color:var(--muted);border:1px solid #344764;cursor:pointer}}.tab.active{{background:#2d4f83;color:white}}
-label{{display:block;color:var(--muted);margin:7px 0}}input[type=text]{{width:100%;max-width:320px;background:#0d1728;color:white;border:1px solid #3b4f6e;border-radius:8px;padding:10px}}
-.small{{font-size:13px;color:var(--muted)}}.question{{font-size:18px;font-weight:650;line-height:1.5;margin:8px 0 16px}}.option{{display:flex;gap:10px;align-items:flex-start;background:#1c2a41;border:1px solid #334965;padding:12px;border-radius:12px;margin:8px 0;cursor:pointer}}.option:hover{{border-color:var(--accent)}}.option input{{margin-top:4px;accent-color:var(--accent)}}.correct{{border-color:var(--green)!important}}.incorrect{{border-color:var(--red)!important}}
-.badge{{display:inline-block;border:1px solid #47617e;border-radius:999px;padding:4px 9px;font-size:12px;color:#bdd0ec;margin-right:5px}}.hidden{{display:none!important}}.progress{{height:8px;background:#26364f;border-radius:9px;overflow:hidden;margin:12px 0}}.progress span{{display:block;height:100%;background:var(--accent);width:0}}.notice{{padding:10px;border-radius:10px;background:#223550;color:#c7d8f2;margin:10px 0}}.score{{font-size:26px;font-weight:700}}.answer-row{{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2c3d56}}@media(max-width:600px){{.wrap{{padding:12px}}.panel{{padding:14px}}.answer-row{{grid-template-columns:1fr 95px}}}}
+:root{
+  --bg:#0d1322;
+  --panel:#172238;
+  --panel2:#202e48;
+  --text:#edf3ff;
+  --muted:#a9b8d3;
+  --accent:#75a7ff;
+  --green:#58d6a0;
+  --red:#ff737e;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:linear-gradient(140deg,#0c1424,#111b2e);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+}
+
+.wrap{
+  max-width:920px;
+  margin:auto;
+  padding:20px;
+}
+
+/* Tombol kembali */
+.back-link{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:18px;
+  padding:9px 14px;
+  background:#18253b;
+  border:1px solid #344764;
+  border-radius:10px;
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:500;
+  transition:.2s;
+}
+
+.back-link:hover{
+  background:#243753;
+  border-color:var(--accent);
+  transform:translateX(-3px);
+}
+
+/* Header */
+header{
+  margin:10px 0 22px;
+}
+
+h1{
+  font-size:clamp(26px,5vw,38px);
+  margin:0;
+}
+
+header p{
+  color:var(--muted);
+  margin:8px 0;
+}
+
+/* Panel */
+.panel{
+  background:var(--panel);
+  border:1px solid #2a3b59;
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0;
+  box-shadow:0 8px 30px #0002;
+}
+
+h2{
+  margin-top:0;
+}
+
+/* Tombol dan dropdown */
+button,select{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid #415778;
+  border-radius:11px;
+  padding:11px 14px;
+  font:inherit;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:hover{
+  border-color:var(--accent);
+  background:#293c59;
+}
+
+button.primary{
+  background:#315b9c;
+  border-color:#5688d4;
+}
+
+button.primary:hover{
+  background:#3e70b8;
+}
+
+button.danger{
+  border-color:#96535c;
+}
+
+/* Baris tombol */
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+/* Tab filter */
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+
+.tab{
+  padding:8px 12px;
+  border-radius:999px;
+  background:#18253b;
+  color:var(--muted);
+  border:1px solid #344764;
+  cursor:pointer;
+}
+
+.tab.active{
+  background:#2d4f83;
+  color:white;
+  border-color:#5688d4;
+}
+
+/* Label dan input */
+label{
+  display:block;
+  color:var(--muted);
+  margin:7px 0;
+}
+
+input[type=text]{
+  width:100%;
+  max-width:320px;
+  background:#0d1728;
+  color:white;
+  border:1px solid #3b4f6e;
+  border-radius:8px;
+  padding:10px;
+}
+
+/* Teks */
+.small{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.question{
+  font-size:18px;
+  font-weight:650;
+  line-height:1.5;
+  margin:8px 0 16px;
+}
+
+/* Pilihan jawaban */
+.option{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  background:#1c2a41;
+  border:1px solid #334965;
+  padding:12px;
+  border-radius:12px;
+  margin:8px 0;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.option:hover{
+  border-color:var(--accent);
+  background:#23344d;
+}
+
+.option input{
+  margin-top:4px;
+  accent-color:var(--accent);
+}
+
+.option span{
+  line-height:1.5;
+}
+
+/* Status jawaban */
+.correct{
+  border-color:var(--green)!important;
+}
+
+.incorrect{
+  border-color:var(--red)!important;
+}
+
+/* Badge */
+.badge{
+  display:inline-block;
+  border:1px solid #47617e;
+  border-radius:999px;
+  padding:4px 9px;
+  font-size:12px;
+  color:#bdd0ec;
+  margin-right:5px;
+  margin-bottom:4px;
+}
+
+/* Elemen tambahan */
+.hidden{
+  display:none!important;
+}
+
+.progress{
+  height:8px;
+  background:#26364f;
+  border-radius:9px;
+  overflow:hidden;
+  margin:12px 0;
+}
+
+.progress span{
+  display:block;
+  height:100%;
+  background:var(--accent);
+  width:0;
+}
+
+.notice{
+  padding:10px;
+  border-radius:10px;
+  background:#223550;
+  color:#c7d8f2;
+  margin:10px 0;
+}
+
+.score{
+  font-size:26px;
+  font-weight:700;
+}
+
+/* Pengaturan kunci */
+.answer-row{
+  display:grid;
+  grid-template-columns:1fr 110px;
+  gap:10px;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid #2c3d56;
+}
+
+.answer-row select{
+  width:100%;
+}
+
+/* Review */
+#reviewList .panel{
+  background:#1b2940;
+}
+
+#reviewList p{
+  line-height:1.6;
+}
+
+/* Tampilan HP */
+@media(max-width:600px){
+  .wrap{
+    padding:12px;
+  }
+
+  .panel{
+    padding:14px;
+    border-radius:14px;
+  }
+
+  .answer-row{
+    grid-template-columns:1fr 95px;
+  }
+
+  .question{
+    font-size:16px;
+  }
+
+  button,select{
+    padding:10px 12px;
+  }
+
+  .row button{
+    flex:1 1 auto;
+  }
+}
 </style>
 </head>
 <body>
